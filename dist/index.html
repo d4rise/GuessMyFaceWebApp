@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Камера арқылы бет үлгілерін тіркеу, профильді тану және бет қимылын нақты уақытта бақылау.">
+  <title>GuessMyFace — Jupyter</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="#home" class="brand"><span class="brand-mark">◎</span><span>GuessMyFace<small>КОМПЬЮТЕРЛІК КӨРУ</small></span></a>
+    <nav aria-label="Басты мәзір">
+      <a href="#home"><span aria-hidden="true">⌂</span> Басты бет</a>
+      <a href="#scan"><span aria-hidden="true">◎</span> Тану зертханасы</a>
+      <a href="#profiles"><span aria-hidden="true">▤</span> Профильдер</a>
+      <a href="#journal"><span aria-hidden="true">≡</span> Журнал</a>
+    </nav>
+    <div class="sidebar-foot"><i></i> Жергілікті дерекқор</div>
+  </aside>
+  <main>
+    <header class="topbar"><span>GuessMyFace · Python және Jupyter</span><span id="date"></span></header>
+    <section id="home" class="view">
+      <div class="hero">
+        <div class="hero-content"><p class="eyebrow">КОНВОЛЮЦИЯЛЫҚ НЕЙРОНДЫҚ ЖЕЛІ</p>
+          <h1>Камерамен<br> бет-әлпетті тану</h1>
+          <p>Бет қимылының болжамын тікелей бақылаңыз, профильге бірнеше үлгі тіркеңіз және тану нәтижесін журналдан табыңыз.</p>
+          <a class="button primary" href="#scan">Зертхананы ашу</a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="radar"><i></i><i></i><i></i><i></i><div class="face"><span></span><span></span><b></b></div></div></div>
+      </div>
+      <div class="section-title"><h2>Зертхана шолуы</h2><a href="#journal">Журналды ашу</a></div>
+      <div class="stats">
+        <a class="stat" href="#profiles"><span>Тіркелген профильдер</span><strong id="profile-count">0</strong><small>Осы браузерде сақталады</small></a>
+        <a class="stat" href="#journal"><span>Тану әрекеттері</span><strong id="scan-count">0</strong><small>Журналда сақталған талдаулар</small></a>
+        <a class="stat" href="#journal"><span>Журнал жазбалары</span><strong id="event-count">0</strong><small>Тіркеу, талдау және камера</small></a>
+      </div>
+      <div class="section-title"><h2>Жұмыс қалай жүреді?</h2></div>
+      <div class="steps">
+        <article><span class="step-icon">▣</span><h3>Кадр алу</h3><p>Камераны қосыңыз. Кадрда бір адам болсын.</p></article>
+        <article><span class="step-icon">◎</span><h3>Профильді тану</h3><p>Python моделі бет белгілерін шығарып, оларды сақталған үлгілермен салыстырады.</p></article>
+        <article><span class="step-icon">≡</span><h3>Нәтижені қарау</h3><p>Профиль аты, бет қимылының болжамы және журнал жазбасы көрсетіледі.</p></article>
+      </div>
+    </section>
+    <section id="scan" class="view" hidden>
+      <div class="page-head"><h1>Тану зертханасы</h1><p>Камераны қосып, бет қимылын бақылаңыз немесе тіркелген профильді таныңыз.</p></div>
+      <div class="lab-grid">
+        <article class="card camera-card">
+          <div class="card-head"><h2>Камера</h2><span class="pill" id="camera-state">Өшірулі</span></div>
+          <div class="stage">
+            <video id="video" autoplay muted playsinline hidden></video>
+            <canvas id="overlay" hidden aria-hidden="true"></canvas>
+            <div id="camera-placeholder"><span class="finder" aria-hidden="true">◎</span><strong>Камера өшірулі</strong><small>Бастау үшін камераны қосыңыз</small></div>
+          </div>
+          <div class="actions">
+            <button id="camera-toggle" class="primary" type="button">Камераны қосу</button>
+            <button id="recognize" type="button" disabled>Профильді тану</button>
+          </div>
+          <p id="lab-status" role="status" class="status"></p>
+        </article>
+        <div class="lab-side">
+          <article class="card">
+            <div class="card-head"><h2>Бет қимылы</h2><span class="pill" id="expression-state" role="status">Камера өшірулі</span></div>
+            <dl class="result"><div><dt>Қимыл болжамы</dt><dd id="result-expression">—</dd></div><div><dt>Модель бағасы</dt><dd id="result-score">—</dd></div></dl>
+            <p class="fine">Пайыз модельдің кадрда көрінген бет қимылына берген бағасын көрсетеді.</p>
+            <h3 class="identity-heading">Профильді тану нәтижесі</h3>
+            <dl class="result" aria-live="polite"><div><dt>Профиль</dt><dd id="result-name">—</dd></div><div><dt>Үлгіге дейінгі қашықтық</dt><dd id="result-distance">—</dd></div></dl>
+          </article>
+          <form class="card enrollment" id="enroll">
+            <h2>Бет үлгісін тіркеу</h2>
+            <label for="sample-target">Профиль</label>
+            <select id="sample-target"><option value="">Жаңа профиль</option></select>
+            <div id="name-field" class="field">
+              <label for="name">Аты немесе бүркеншік есімі</label>
+              <input id="name" maxlength="60" placeholder="Мысалы, Қатысушы 01" required autocomplete="off">
+            </div>
+            <p id="sample-help" class="fine" hidden></p>
+            <label class="check"><input type="checkbox" id="consent" required> Қатысушы бет үлгісін осы браузерде сақтауға келісім берді.</label>
+            <button id="save" class="primary" type="submit" disabled>Кадрды сақтап тіркеу</button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <section id="profiles" class="view" hidden>
+      <div class="page-head row"><div><p class="eyebrow">ЖЕРГІЛІКТІ ДЕРЕКҚОР</p><h1>Профильдер</h1><p>Сақталған бет үлгілері мен тіркеу суреттерін басқарыңыз.</p></div><a class="button primary" id="new-profile" href="#scan">Профиль қосу</a></div>
+      <div class="profile-toolbar" id="profile-toolbar" hidden>
+        <label class="field">Аты бойынша іздеу<input id="profile-search" type="search" placeholder="Профиль атауы" autocomplete="off"></label>
+        <p id="profile-results" class="fine" role="status"></p>
+      </div>
+      <div id="profile-list" class="profiles"></div>
+    </section>
+    <section id="journal" class="view" hidden>
+      <div class="page-head"><p class="eyebrow">ӘРЕКЕТТЕР ТАРИХЫ</p><h1>Журнал</h1><p>Камера, тіркеу және талдау оқиғаларын күні мен уақыты бойынша қараңыз.</p></div>
+      <article class="card">
+        <div class="journal-tools">
+          <div class="filter-fields">
+            <label>Іздеу<input id="event-search" type="search" placeholder="Аты немесе нәтиже" autocomplete="off"></label>
+            <label>Оқиға түрі<select id="filter"><option value="all">Барлығы</option><option value="scan">Тану</option><option value="profile">Профиль</option><option value="camera">Камера</option><option value="error">Қате</option></select></label>
+            <label>Күні<input id="event-date" type="date"></label>
+          </div>
+          <div class="actions"><button id="reset-filters" type="button">Сүзгіні алып тастау</button><button id="export" type="button">CSV жүктеу</button><button id="clear" class="danger" type="button">Тазалау</button></div>
+        </div>
+        <p id="event-results" class="fine filter-results" role="status"></p>
+        <div class="table-wrap"><table><thead><tr><th>Күні мен уақыты</th><th>Оқиға</th><th>Нәтиже</th></tr></thead><tbody id="events"></tbody></table></div>
+      </article>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+  </main>
+  <dialog id="confirm">
+    <form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-copy"></p><div class="actions"><button value="cancel" autofocus>Бас тарту</button><button class="danger" value="yes">Растау</button></div></form>
+  </dialog>
+  <dialog id="rename-dialog" aria-labelledby="rename-title">
+    <form id="rename-form" class="field">
+      <h2 id="rename-title">Профиль атын өзгерту</h2>
+      <label for="rename-name">Жаңа аты</label>
+      <input id="rename-name" maxlength="60" required autocomplete="off">
+      <p id="rename-status" class="status" role="status" hidden></p>
+      <div class="actions"><button id="rename-cancel" type="button">Бас тарту</button><button id="rename-save" class="primary">Сақтау</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
